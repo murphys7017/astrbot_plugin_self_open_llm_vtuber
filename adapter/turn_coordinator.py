@@ -426,7 +426,8 @@ class TurnCoordinator:
             stopped_count = active_event_registry.request_agent_stop_all(umo)
             stopped_count = max(stopped_count, active_event_registry.stop_all(umo))
 
-        await self.speech_ingress.handle_audio_stream_interrupt()
+        # VAD may already be streaming the user's next utterance. Only
+        # audio-stream-interrupt or a disconnect should discard that input.
         self.session_state.reset_to_idle()
         await self.media_service.clear_audio_buffer()
 
