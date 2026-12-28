@@ -381,6 +381,9 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
     console.log('Speech ended');
     audioTaskQueue.clearQueue();
 
+    // Detach the completed utterance before stopMic cancels any active input.
+    const currentStreamState = audioStreamStateRef.current;
+    audioStreamStateRef.current = null;
     if (autoStopMicRef.current) {
       stopMic();
     } else {
@@ -388,8 +391,6 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
     }
 
     setPreviousTriggeredProbability(0);
-    const currentStreamState = audioStreamStateRef.current;
-    audioStreamStateRef.current = null;
     void finishAudioStreamRef.current(currentStreamState)
       .catch((error) => {
         console.error('Failed to send captured audio to backend:', error);
